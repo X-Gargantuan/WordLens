@@ -356,3 +356,8 @@ aside nav{flex:1 0 140px}
 .deleteDialog p{font:14px/1.7 var(--interface);color:var(--muted);margin:12px 0 24px}
 .deleteDialog>div{display:flex;justify-content:flex-end;gap:12px}
 .erase,.erase:hover{background:#9a4437;color:white}
+
+.scopeBox{display:grid;gap:10px;margin:20px 0;padding:18px;background:#edf1eb;border-radius:14px;color:var(--ink)}
+.scopeBox select,.scopeBox input[type=text]{width:100%;min-width:0;padding:11px 13px;border:1px solid #ced9d0;border-radius:9px;background:#faf9f6;color:inherit;font:inherit}
+.scopeBox small{line-height:1.65;color:#48665d}
+.scopeBox .opt{margin:0}

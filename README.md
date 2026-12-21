@@ -8,7 +8,7 @@ Learn English while reading AI replies. When Codex suggests you **roll back** a 
 
 1. On Windows 10/11 x64, install the [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) if missing. Extract the entire Windows ZIP and launch WordLens.exe, or build from source below.
 2. Enter your own DeepSeek API key in Settings. API usage can incur charges. Review [privacy](PRIVACY.md) before selecting sensitive text.
-3. In Codex for Windows, select a word, phrase or sentence and release the mouse. If selection is unavailable, enter the text on the WordLens home screen. Use this manual lookup for ChatGPT desktop and web too. Automatic selection currently targets Codex only.
+3. Select text in Codex for Windows and release the mouse. In Settings → Selection scope, keep Codex only (default), choose all compatible apps with exclusions, or list specific processes such as Codex, chrome, msedge. Browser rules cover every tab. Use manual lookup if the app does not expose selected text.
 
 WordLens is an independent desktop app. It does not use your ChatGPT or Codex subscription.
 

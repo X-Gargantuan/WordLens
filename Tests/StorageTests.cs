@@ -8,6 +8,14 @@ partial class WordLens{
   secret=Path.Combine(folder,"key.bin");book=Path.Combine(folder,"生词本.txt");
  }
  static int Tests(string[] args){
+   var scopeTest=new Options();
+   if(!Allowed(scopeTest,"Codex",true)||Allowed(scopeTest,"chrome",false))return 61;
+   scopeTest.Scope="global";scopeTest.BlockedApps="WeChat.exe， OUTLOOK";
+   if(!Allowed(scopeTest,"chrome",false)||Allowed(scopeTest,"outlook",false)||Allowed(scopeTest,"WordLens",false))return 62;
+   scopeTest.Scope="custom";
+   if(Allowed(scopeTest,"Codex",true))return 63;
+   scopeTest.AllowedApps="chrome.exe, msedge; ChatGPT";
+   if(!Allowed(scopeTest,"Chrome",false)||Allowed(scopeTest,"chrome2",false)||!Allowed(scopeTest,"chatgpt",false))return 64;
   headless=true;Isolate();
   bool copy=args.Contains("--verify-copy");
   if(copy){

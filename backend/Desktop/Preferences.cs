@@ -11,6 +11,8 @@ partial class WordLens {
  class Options{
   public int Width=460,Height=450,Font=17;
   public bool Pin=false,Immerse=false,Clipboard=true,EnglishUI=false;public bool TranslateSentences=true;public int Format=0;
+  public string Scope="codex",AllowedApps="",BlockedApps="";
+  public bool ExtendedCopy=false;
   public string Sort="recent";
   public int X=int.MinValue,Y=int.MinValue;
  }
@@ -87,6 +89,12 @@ partial class WordLens {
   EditAction(action,msg);
   if(action=="sort"){opt.Sort=(string)msg["order"];Store();}
   if(action=="apply"){
+   gesture++;
+   string scope=(string)msg["scope"];
+   opt.Scope=scope=="global"||scope=="custom"?scope:"codex";
+   opt.AllowedApps=(string)msg["allowedApps"];
+   opt.BlockedApps=(string)msg["blockedApps"];
+   opt.ExtendedCopy=(bool)msg["extendedCopy"];
    opt.Clipboard=(bool)msg["clipboard"];opt.EnglishUI=(bool)msg["englishUI"];opt.TranslateSentences=(bool)msg["translateSentences"];
    opt.Width=Math.Min(760,Math.Max(380,(int)msg["width"]));
    opt.Height=Math.Min(850,Math.Max(320,(int)msg["height"]));
@@ -94,7 +102,7 @@ partial class WordLens {
    if(!opt.Pin&&(bool)msg["pin"]){opt.X=int.MinValue;opt.Y=int.MinValue;}
    opt.Pin=(bool)msg["pin"];
    if(opt.Immerse!=(bool)msg["immerse"]){history.Clear();Hide();ticket++;answer="";}
-   opt.Immerse=(bool)msg["immerse"];Store();
+   opt.Immerse=(bool)msg["immerse"];opt.Format=1;Store();
   }
  }
 }

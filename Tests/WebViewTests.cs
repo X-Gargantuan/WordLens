@@ -97,9 +97,11 @@ partial class WordLens {
   if(await web.ExecuteScriptAsync("document.querySelectorAll('.plot button').length===30")!="true")Environment.Exit(27);
   await web.ExecuteScriptAsync("document.querySelector('.return').click()");await Task.Delay(160);
   if(await web.ExecuteScriptAsync("document.querySelector('.slider input').value==='480'")!="true")Environment.Exit(28);
+  await web.ExecuteScriptAsync("let scopeSelect=document.querySelector('#selectionScope');scopeSelect.value='global';scopeSelect.dispatchEvent(new Event('change',{bubbles:true}))");
+  await Task.Delay(150);
   key="offline";await web.ExecuteScriptAsync("document.querySelector('form').noValidate=true;document.querySelector('[name=clipboard]').click();document.querySelector('[name=englishUI]').click();document.querySelector('form').requestSubmit()");
   await Task.Delay(350);
-  if(page!="library"||opt.Clipboard||!opt.EnglishUI||opt.Width!=480)Environment.Exit(39);
+  OptionsLoad();if(opt.Scope!="global"||opt.ExtendedCopy)Environment.Exit(65);if(page!="library"||opt.Clipboard||!opt.EnglishUI||opt.Width!=480)Environment.Exit(39);
   entries.Clear();stats.Clear();Reload();Sync();await Task.Delay(250);
   await web.ExecuteScriptAsync("document.querySelector('.page .tools>button').click()");
   await Task.Delay(200);

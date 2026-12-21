@@ -32,6 +32,6 @@ jobs:
         run: |
           cd dist
           sha256sum -c WordLens-win-x64.zip.sha256
-          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --title "WordLens $TAG" --notes "Windows x64 · Extract the entire ZIP and run WordLens.exe. Requires WebView2 and your own DeepSeek API key. Select text in Codex or use manual lookup for ChatGPT.
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --title "WordLens $TAG" --notes "Windows x64 · Extract the entire ZIP and run WordLens.exe. Requires WebView2 and your own DeepSeek API key. Choose Codex only (default), all compatible apps with exclusions, or a custom process list in Settings. Browser rules include all tabs.
 
-          Windows x64 · 完整解压 ZIP 后运行 WordLens.exe。需要 WebView2 和自己的 DeepSeek API Key。支持 Codex 划词，ChatGPT 请使用主动查词。" WordLens-win-x64.zip WordLens-win-x64.zip.sha256
+          Windows x64 · 完整解压 ZIP 后运行 WordLens.exe。需要 WebView2 和自己的 DeepSeek API Key。设置中新增划词范围，默认仅 Codex，可选全局并排除应用或自定义进程名单。浏览器规则覆盖所有标签页。" WordLens-win-x64.zip WordLens-win-x64.zip.sha256

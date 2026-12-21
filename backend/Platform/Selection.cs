@@ -20,16 +20,33 @@ using System.Text.RegularExpressions;
 using System.Windows.Automation.Text;
 
 partial class WordLens {
- static bool Supported(int pid){
+ [DllImport("user32")] static extern IntPtr WindowFromPoint(Point pt);
+ [DllImport("user32")] static extern IntPtr GetAncestor(IntPtr hwnd,uint flags);
+ static bool Listed(string list,string name){
+  return Regex.Split(list??"","[,;，；\\r\\n]+").Any(item=>
+   Regex.Replace(item.Trim(),"[.]exe$","",RegexOptions.IgnoreCase).Equals(name,StringComparison.OrdinalIgnoreCase));
+ }
+ static bool Allowed(Options settings,string name,bool codex){
+  if(String.IsNullOrWhiteSpace(name)||Listed("WordLens,explorer,ShellExperienceHost,StartMenuExperienceHost,SearchHost,LogonUI,CredentialUIBroker,1Password,KeePass,KeePassXC,Bitwarden",name))return false;
+  if(settings.Scope=="global")return !Listed(settings.BlockedApps,name);
+  if(settings.Scope=="custom")return Listed(settings.AllowedApps,name);
+  return codex;
+ }
+ bool Supported(int pid,out bool copy){
+  copy=false;
   try{using(var proc=Process.GetProcessById(pid)){
    string name=proc.ProcessName;
-   return name.Equals("Codex",StringComparison.OrdinalIgnoreCase) ||
+   bool codex=name.Equals("Codex",StringComparison.OrdinalIgnoreCase) ||
     (name.Equals("ChatGPT",StringComparison.OrdinalIgnoreCase) && proc.MainModule.FileName.IndexOf(@"\OpenAI.Codex_",StringComparison.OrdinalIgnoreCase)>=0);
+   copy=opt.Clipboard&&(codex||opt.ExtendedCopy)&&!Listed("WindowsTerminal,conhost,cmd,powershell,pwsh,mintty,Code,Cursor",name);
+   return Allowed(opt,name,codex);
   }}catch{return false;}
  }
  static string Selection(IntPtr h,Point p,Point startPoint,int max,bool enabled,out Scene scene){
   scene=null;
   try{
+   var focus=AutomationElement.FocusedElement;
+   if(focus!=null&&focus.Current.IsPassword)return null;
    var root=AutomationElement.FromHandle(h); if(root==null)return null;
    string fallback="";var el=AutomationElement.FromPoint(new System.Windows.Point(p.X,p.Y));
    for(int i=0;i<24 && el!=null;i++){
@@ -53,8 +70,7 @@ partial class WordLens {
     el=TreeWalker.ControlViewWalker.GetParent(el);
    }
    return fallback;
-  }catch{}
-  return "";
+  }catch{return null;}
  }
  [DllImport("user32")] static extern uint GetClipboardSequenceNumber();
  [DllImport("user32")] static extern IntPtr GetClipboardOwner();
@@ -80,7 +96,7 @@ partial class WordLens {
     uint after=GetClipboardSequenceNumber();
     if(after==before)continue;
     int owner;GetWindowThreadProcessId(GetClipboardOwner(),out owner);
-    if(owner!=pid && !Supported(owner))return "";
+    if(owner!=pid)return "";
     string text=Clipboard.GetText();
     if(after!=GetClipboardSequenceNumber())return "";
     if(empty)Clipboard.Clear();else Clipboard.SetDataObject(saved,true,5,20);
@@ -100,7 +116,8 @@ partial class WordLens {
   }
   if(!auto.Checked||source!=GetForegroundWindow()||Math.Abs(p.X-start.X)+Math.Abs(p.Y-start.Y)<6)return;
   int pid;GetWindowThreadProcessId(source,out pid);
-  if(!Supported(pid))return;
+  bool copy;
+  if(!Supported(pid,out copy)||GetAncestor(WindowFromPoint(p),2)!=source||GetAncestor(WindowFromPoint(start),2)!=source)return;
   int turn=gesture;int id=ticket;IntPtr h=source;Point first=start;
   await Task.Delay(130);
   await capture.WaitAsync();
@@ -109,9 +126,9 @@ partial class WordLens {
    Scene scene=null;string s=await Task.Run(()=>Selection(h,p,first,limit,contextual,out scene));
    if(turn!=gesture||id!=ticket||h!=GetForegroundWindow()||!auto.Checked)return;
    if(s==null||down)return;
-   if(opt.Clipboard&&String.IsNullOrWhiteSpace(s))s=await ReadByCopy(h,pid,id);
+   if(copy&&String.IsNullOrWhiteSpace(s))s=await ReadByCopy(h,pid,id);
    if(turn!=gesture||id!=ticket||h!=GetForegroundWindow()||down||!auto.Checked)return;
-   if(String.IsNullOrWhiteSpace(s)){Popup(p,"未读取到文字","请在正文中重新拖选。");return;}
+   if(String.IsNullOrWhiteSpace(s)){if(opt.Scope!="codex")return;Popup(p,"未读取到文字","请在正文中重新拖选。");return;}
    else {history.Clear();Lookup(s,p,scene);}
   }finally{capture.Release();}
  }

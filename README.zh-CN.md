@@ -8,7 +8,7 @@
 
 1. 在 Windows 10/11 x64 上完整解压 Windows 发行包，运行 WordLens.exe。缺少运行时请安装 [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。也可以按下方步骤自行编译。
 2. 在设置里填入自己的 DeepSeek API Key。接口按用量计费，无法使用 ChatGPT 或 Codex 订阅抵扣。划取敏感内容前请阅读[隐私说明](PRIVACY.md)。
-3. 在 Windows 版 Codex 中用鼠标选中文字，松手查看浮窗。当前自动划词仅针对 Codex。使用 ChatGPT 客户端、网页版或遇到无法取词时，可在首页主动查词框粘贴文本并回车。
+3. 在 Windows 版 Codex 里选中文字，松手查看浮窗。进入「设置 → 划词范围」，可保留默认的「仅 Codex」、选择全局并排除部分应用，或自定义进程名单，例如 Codex, chrome, msedge。浏览器规则覆盖所有标签页。无法取词时可使用首页主动查词。
 
 WordLens 是独立桌面应用，与 OpenAI 无隶属关系。
 
