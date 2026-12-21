@@ -1,0 +1,17 @@
+.cache/
+tools/
+release/
+dist/
+*.dll
+ui/*.js
+*.bin
+*.db*
+*.sqlite*
+*.jsonl
+.env*
+*.log
+.vs/
+*.user
+
+docs/home.png
+docs/popup.png

@@ -1,0 +1,27 @@
+[
+  {
+    "file": "compiler.tgz",
+    "url": "https://registry.npmjs.org/@esbuild/win32-x64/-/win32-x64-0.25.5.tgz",
+    "sha256": "52C37FB9AAB0DAC0BEF9FD829821DF978DB59053B7F6AA1ADC3BDBA32C216BC9"
+  },
+  {
+    "file": "dom.js",
+    "url": "https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js",
+    "sha256": "35F4F974F4B2BCD44DA73963347F8952E341F83909E4498227D4E26B98F66F0D"
+  },
+  {
+    "file": "react.js",
+    "url": "https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js",
+    "sha256": "D949F1C3687AEDADCEDAC85261865F29B17CD273997E7F6B2BFC53B2F9D4C4DD"
+  },
+  {
+    "file": "sdk.zip",
+    "url": "https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/1.0.2903.40/microsoft.web.webview2.1.0.2903.40.nupkg",
+    "sha256": "EF128016DD1E51C59178C827ED5B8AA3322C57AFA8675D930F8109505542AD74"
+  },
+  {
+    "file": "tts.tgz",
+    "url": "https://registry.npmjs.org/mespeak/-/mespeak-2.0.2.tgz",
+    "sha256": "E7BF9285DD555BA921E975E944F451A0C2CDE82F6F8B6072D5A162B0DAA93A53"
+  }
+]
