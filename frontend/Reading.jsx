@@ -1,5 +1,10 @@
 const {useState,useEffect}=React
 import { send,Icon } from "./Shared.jsx"
+function copiedSense(scene,definition){
+ const words=s=>s.toLowerCase().match(/[a-z]+/g)?.join(' ')||''
+ const gloss=words(definition),source=words(scene.Text),target=words(scene.Word)
+ return !!gloss&&(gloss===target||(gloss.split(' ').length>=4&&(' '+source+' ').includes(' '+gloss+' ')))
+}
 function Reading({title,value:source,status,index,scene,en:immersive,kind,uiEnglish}){
  const [value,extra='']=source.replace(/^@lemma:.*$/gm,'').trim().replace(/^@(word|phrase|sentence)\r?\n/,'').split(/\r?\n@related\r?\n/)
  const related=extra.split(/\r?\n/).map(r=>r.split('|').map(t=>t.trim())).filter(r=>r.length===2)
@@ -12,7 +17,8 @@ function Reading({title,value:source,status,index,scene,en:immersive,kind,uiEngl
  const rows=value.split(/\r?\n/).map(l=>l.split('|').map(t=>t.trim())).filter(a=>a.length===4&&a[0]&&a[1]&&a[2])
 
  const tag=rows.length>0&&value.split(/\r?\n/).map(t=>t.trim()).find(t=>/^@context(?:[:：]|$)/i.test(t))
- const phrase=tag?tag.slice(9).trim():''
+ const [phrase='',contextZh,contextEn]=(tag||'').slice(9).split('|').map(t=>t.trim())
+ const copied=scene&&!cn&&copiedSense(scene,scene.sense?.en||contextEn||'')
  const groups=new Map()
  for(const [pos,z] of rows){
   if(!groups.has(pos)) groups.set(pos,new Set())
@@ -30,10 +36,10 @@ function Reading({title,value:source,status,index,scene,en:immersive,kind,uiEngl
 
  {!sentence&&(scene||tag)&&<section className="scene">
  {scene&&<div>{scene.Text.slice(0,scene.Start)}<mark>{scene.Word}</mark>{scene.Text.slice(scene.Start+scene.Word.length)}</div>}
- {tag&&<div className="sense"><small>{cn?'语境义':'IN CONTEXT'}</small> {phrase&&<b>{phrase}</b>} {cn?rows[0][1]:rows[0][2]}</div>}
+ {copied?<div className="sense"><small>{uiEnglish?"Context unavailable · see definitions below":"语境义未生成，请参考下方词典释义"}</small></div>:tag&&<div className="sense"><small>{cn?'语境义':'IN CONTEXT'}</small> {phrase&&<b>{phrase}</b>} {cn?(contextZh||rows[0][1]):(contextEn||rows[0][2])}</div>}
  </section>}
  {sentence&&!rows.length?<p className="translation">{status||value}</p>:rows.length>0?(cn?<div className="glosses">{[...groups].map(([pos,words])=><div key={pos} className="gloss"><b>{pos}</b><span>{[...words].join('；')}</span></div>)}</div>:
- <ol>{rows.slice(tag?1:0).map(([pos,z,def,ex],i)=><li key={i}><b>{pos}</b>{def}{ex&&<div className="example">{ex}</div>}</li>)}</ol>):
+ <ol>{rows.map(([pos,z,def,ex],i)=><li key={i}><b>{pos}</b>{def}{ex&&<div className="example">{ex}</div>}</li>)}</ol>):
  <><p>{status||(!sentence&&immersive&&/[一-龥]/.test(en)?'Select this word again for an English explanation.':cn?oldGloss:lines.join('\n'))}</p>
  {!cn&&example&&<blockquote>{example}</blockquote>}</>}
  {related.length>0&&<section className="related">

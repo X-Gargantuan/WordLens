@@ -20,6 +20,10 @@ partial class WordLens {
     if(p.Contains("@related")!=(k!="word")||p!=Instructions(k,true,false,true))return false;
    }
   }
+  var reply="{\"kind\":\"word\",\"contextEn\":\"A flow of water.\",\"contextZh\":\"水流\",\"senses\":[[\"n.\",\"流动\",\"A steady movement.\",\"The current was strong.\"]]}";
+  if(SceneResult(reply,false)!="@word\n@context:|水流|A flow of water.\nn.|流动|A steady movement.|The current was strong.")return false;
+  if(SceneResult(reply,true)!="@word\n@context:|-|A flow of water.\nn.|-|A steady movement.|The current was strong.")return false;
+  if(SceneResult("{\"kind\":\"sentence\",\"translation\":\"我放弃了。\"}",false)!="@sentence\n我放弃了。")return false;
   return Canonical("figured","word","/test/\n@context:figure out\nphr. v.|弄懂|To understand something.|I figured it out.\n@lemma:figure")=="figure";
  }
 }

@@ -22,7 +22,7 @@ using System.Windows.Automation.Text;
 partial class WordLens {
  async Task Check(){
   await CheckRequests();entries.Clear();entries.Add(new Entry{Term="switch",Value="/swɪtʃ/\nn.|开关|A small control that turns something on or off.|Press the switch.\nv.|改用，切换|To change from one thing to another.|I switched to tea.\nv.|交换|To give each other something in return.|Can we switch seats?\nn.|转变|A change from one thing to another.|The switch was easy."});
-  active=Extract("We decided to ","switch"," off the lights.");original="switch";string sample=entries[0].Value.Replace("n.|开关","@context:switch off\nv.|关掉|To turn a device off.|Switch off the light.\nn.|开关");stats.Remove("switch");entries[0].Frozen=true;stats["switch"]=new Profile{Count=3,Time=Now()};
+  active=Extract("We decided to ","switch"," off the lights.");original="switch";string sample=entries[0].Value.Replace("n.|开关","@context:switch off|关掉|To turn a device off.\nn.|开关");stats.Remove("switch");entries[0].Frozen=true;stats["switch"]=new Profile{Count=3,Time=Now()};
   entries.Add(new Entry{Term="interest",Value="n.|兴趣|A wish to know more.|I have an interest in art.",Frozen=true});
   entries.Add(new Entry{Term="consistency",Value="n.|一致性|The quality of staying the same.|We need consistency.",Frozen=true});
   stats["interest"]=new Profile{Count=8,Level=1,Time=Now()-60000};
@@ -30,6 +30,17 @@ partial class WordLens {
   entries.Add(new Entry{Term="give up",Frozen=true,Value="@phrase\n/ɡɪv ʌp/\nphr. v.|放弃|To stop trying.|Do not give up.\n@related\nquit|放弃\nthrow in the towel|认输\ncall it quits|就此打住"});
   entries.Add(new Entry{Term="He finally gave up smoking.",Frozen=true,Value="@sentence\n他终于戒烟了。\n@related\nHe finally quit smoking.|他终于戒烟了。\nHe stopped smoking for good.|他彻底戒烟了。\nHe broke the habit.|他戒掉了这个习惯。"});
   foreach(var x in entries)x.Key=x.Term;
+  page="library";Sync();
+  var previousScene=active;
+  active=Extract("The ","nighttime"," hours you would spend outdoors.");
+  Popup(new Point(50,50),"nighttime","");
+  foreach(var tag in new[]{"@context:nighttime hours","@context:nighttime hours|在户外过夜的时段|The hours spent outside at night."}){
+   answer="/ˈnaɪttaɪm/\n"+tag+"\nn.|夜间|The time when it is dark outside.|Owls hunt at nighttime.";
+   Render();await Task.Delay(450);
+   if(await card.CoreWebView2.ExecuteScriptAsync("document.querySelectorAll('ol li').length===1 && document.querySelector('.example').textContent.includes('Owls') && !!document.querySelector('.sense')")!="true")Environment.Exit(71);
+   if(tag.Contains("|")&&await card.CoreWebView2.ExecuteScriptAsync("document.querySelector('.sense').textContent.includes('spent outside') && document.querySelector('ol').textContent.includes('dark outside')")!="true")Environment.Exit(72);
+  }
+  active=previousScene;original="switch";
   page="library";Sync();Popup(new Point(50,50),"switch","");answer=sample;Render();
   await Task.Delay(1800);
   foreach(var view in new[]{main,card}){
