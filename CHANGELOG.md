@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.1.1
+
+- Refresh the library, popup and settings with compact controls, clearer context highlights and system light/dark colors. No workflow changes.
+
 ## v1.1.0
 
 - Choose Codex only (default), all compatible apps with exclusions, or a custom process list.
