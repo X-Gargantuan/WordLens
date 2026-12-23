@@ -24,6 +24,11 @@ partial class WordLens {
   if(SceneResult(reply,false)!="@word\n@context:|水流|A flow of water.\nn.|流动|A steady movement.|The current was strong.")return false;
   if(SceneResult(reply,true)!="@word\n@context:|-|A flow of water.\nn.|-|A steady movement.|The current was strong.")return false;
   if(SceneResult("{\"kind\":\"sentence\",\"translation\":\"我放弃了。\"}",false)!="@sentence\n我放弃了。")return false;
+  const string one="{\"selection\":\"art\",\"before\":\"The \",\"after\":\" exhibit starts here.\"}";
+  if(FocusScene(one)!=one)return false;
+  if(!FocusScene("{\"selection\":\"book\",\"before\":\"Book a room and read a \",\"after\":\".\"}").Contains("[…] a room and read a 【book】."))return false;
+  if(!FocusScene("{\"selection\":\"book\",\"before\":\"Please \",\"after\":\" a room and read a book.\"}").Contains("Please 【book】 a room and read a […]."))return false;
+  if(!FocusScene("{\"selection\":\"pick up\",\"before\":\"Pick up speed and \",\"after\":\" milk, then pick up Tom.\"}").Contains("[…] speed and 【pick up】 milk, then […] Tom."))return false;
   return Canonical("figured","word","/test/\n@context:figure out\nphr. v.|弄懂|To understand something.|I figured it out.\n@lemma:figure")=="figure";
  }
 }
