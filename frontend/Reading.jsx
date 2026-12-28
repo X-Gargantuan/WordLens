@@ -75,11 +75,34 @@ function Voices({title,value,index,en}){
  <button title="American English" onClick={()=>{if(playing)playing.stop();send('speak',{index})}}><Icon name="sound"/>{en?'US':'美'}</button>
  {error&&<small>Audio unavailable</small>}</div>
 }
+function selectionContext(selection,word){
+ const range=selection.getRangeAt(0)
+ const start=range.startContainer
+ // Definitions and examples share a list item. Never include its part of speech or adjacent examples.
+ const source=start.parentElement?.closest('.scene > div:first-child:not(.sense)')
+ const node=source||start
+ if(!node.contains(range.endContainer)||(!source&&node.nodeType!==Node.TEXT_NODE))return {}
+ if(!node.parentElement?.closest('h1,li,.scene,blockquote,p,.alternative'))return {}
+ const prefix=range.cloneRange()
+ prefix.selectNodeContents(node)
+ prefix.setEnd(start,range.startOffset)
+ const raw=range.toString(),offset=prefix.toString().length+raw.length-raw.trimStart().length
+ const text=node.textContent
+ if(word.length>=300||text.slice(offset,offset+word.length)!==word)return {}
+ const span=new Intl.Segmenter('en',{granularity:'sentence'}).segment(text).containing(offset)
+ if(!span||offset+word.length>span.index+span.segment.length)return {}
+ const left=Math.max(span.index,Math.min(offset-Math.floor((300-word.length)/2),span.index+span.segment.length-300))
+ const part=text.slice(left,Math.min(left+300,span.index+span.segment.length))
+ const context=part.trim()
+ if(context===word||!/[a-z]/i.test(context.replace(word,'')))return {}
+ return {context,start:offset-left-(part.length-part.trimStart().length)}
+}
 function lookup(){
  const selection=getSelection(),word=selection.toString().trim()
  if(!word||!selection.rangeCount||!selection.anchorNode?.parentElement?.closest('article'))return
+ const scene=selectionContext(selection,word)
  selection.removeAllRanges()
- send('lookup',{word})
+ send('lookup',{word,selection:true,...scene})
 }
 
 window.lookup=lookup;

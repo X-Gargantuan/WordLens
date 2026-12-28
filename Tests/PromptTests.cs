@@ -25,6 +25,11 @@ partial class WordLens {
   if(SceneResult(reply,true)!="@word\n@context:|-|A flow of water.\nn.|-|A steady movement.|The current was strong.")return false;
   if(SceneResult("{\"kind\":\"sentence\",\"translation\":\"我放弃了。\"}",false)!="@sentence\n我放弃了。")return false;
   const string one="{\"selection\":\"art\",\"before\":\"The \",\"after\":\" exhibit starts here.\"}";
+  const string manager="{\"kind\":\"word\",\"contextEn\":\"A team leader.\",\"senses\":[[\"n.\",\"A person in charge.\",\"Call the manager.\"],[\"n.\",\"-\",\"An agent.\",\"Meet my manager.\"]]}";
+  var result=SceneResult(manager,true);
+  if(!result.Contains("n.|-|A person in charge.|Call the manager.")||!result.Contains("n.|-|An agent.|Meet my manager."))return false;
+  if(!SceneResult(manager.Replace("word","phrase"),true).StartsWith("@phrase"))return false;
+  try{SceneResult(manager.Replace("A person in charge.","-").Replace("An agent.",""),true);return false;}catch(FormatException){}
   if(FocusScene(one)!=one)return false;
   if(!FocusScene("{\"selection\":\"book\",\"before\":\"Book a room and read a \",\"after\":\".\"}").Contains("[…] a room and read a 【book】."))return false;
   if(!FocusScene("{\"selection\":\"book\",\"before\":\"Please \",\"after\":\" a room and read a book.\"}").Contains("Please 【book】 a room and read a […]."))return false;

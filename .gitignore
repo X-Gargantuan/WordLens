@@ -12,6 +12,3 @@ ui/*.js
 *.log
 .vs/
 *.user
-
-docs/home.png
-docs/popup.png

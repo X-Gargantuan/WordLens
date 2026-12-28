@@ -18,6 +18,16 @@ WordLens 是独立桌面应用，与 OpenAI 无隶属关系。
 - **结合语境**。识别固定搭配，听英美发音。选中整句可直接查看中文翻译，或设置为简单英文改写。
 - **分类收藏**。单词、短语、句子分开保存。按掌握程度筛选，按查询次数或时间排序，查看学习概览和每日 Token 用量。
 
+## WordLens v1.2.0
+
+在 “We decided to switch off the lights.” 中选中 **switch**，浮窗会先解释 **switch off** 在这里表示「关掉」。遇到不懂的释义或例句，可继续划词，查完再返回上一级。
+
+<img src="docs/popup.png" width="420" alt="浮窗分别展示 switch off 的语境义和 switch 的常用义" />
+
+![WordLens 桌面版收藏页，按单词、短语和句子分类复习](docs/home.png)
+
+[查看更新日志](CHANGELOG.md)
+
 ## 从源码构建
 
 准备 Windows x64、PowerShell 7、.NET Framework 4.8、Git 和 tar.exe。在仓库根目录用 PowerShell 7 运行以下命令。
@@ -32,4 +42,3 @@ WordLens 是独立桌面应用，与 OpenAI 无隶属关系。
 首次构建会下载 dependencies.json 指定的依赖并校验哈希。之后可复用 .cache 缓存。构建和测试无需 API Key。
 
 [贡献指南](CONTRIBUTING.md) · [更新记录](CHANGELOG.md) · [GPL-3.0-only](LICENSE) · [第三方声明](THIRD_PARTY.md)
-

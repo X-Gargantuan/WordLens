@@ -70,15 +70,28 @@ partial class WordLens {
   }
   opt.Immerse=true;opt.EnglishUI=true;opt.Pin=true;opt.Width=420;opt.Height=380;opt.Font=20;Fit();Sync();Render();await Task.Delay(280);
   if(await card.CoreWebView2.ExecuteScriptAsync("!document.querySelector('.tabs')&&document.body.innerText.includes('Pinned')")!="true")Environment.Exit(18);
-  cache["en:word:control"]="/kənˈtrəʊl/\nn.|-|The power to direct something.|Take control.";
+  contextual=true;
+  var expected=Extract("A small ","control"," that turns something on or off.");
+  cache["en:word:"+Request("control",expected)]="/kənˈtrəʊl/\nn.|-|The power to direct something.|Take control.";
   await card.CoreWebView2.ExecuteScriptAsync("let target=document.querySelector('li').childNodes;let text=Array.from(target).find(t=>t.textContent.includes('control'));let n=text.textContent.indexOf('control');getSelection().setBaseAndExtent(text,n,text,n+7);lookup()");
   await Task.Delay(350);
-  if(title!="control"||history.Count!=1)Environment.Exit(19);
+  if(title!="control"||history.Count!=1||active==null||active.Text!=expected.Text||active.Start!=8||!answer.Contains("Take control"))Environment.Exit(19);
   await card.CoreWebView2.ExecuteScriptAsync("document.querySelector('header button').click()");await Task.Delay(200);
   if(title!="switch"||history.Count!=0)Environment.Exit(20);
   original="He finally gave up smoking.";active=null;title=original;answer="@sentence\n他终于戒烟了。";Render();await Task.Delay(200);
   if(await card.CoreWebView2.ExecuteScriptAsync("document.querySelector('.translation')?.textContent==='他终于戒烟了。' && !document.querySelector('.tabs,.scene,.related')")!="true")Environment.Exit(23);
   using(var f=File.Create("sentence-popup.png"))await card.CoreWebView2.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png,f);
+  const string pickTitle="(()=>{let t=document.querySelector('h1').firstChild;getSelection().setBaseAndExtent(t,11,t,18);lookup()})()";
+  auto.Checked=false;
+  await card.CoreWebView2.ExecuteScriptAsync(pickTitle);await Task.Delay(180);
+  if(title!="He finally gave up smoking."||history.Count!=0)Environment.Exit(75);
+  auto.Checked=true;
+  var titleScene=Extract("He finally ","gave up"," smoking.");
+  cache["en:multi:"+Request("gave up",titleScene)]="@phrase\n@context:|-|Stopped doing something.\nphr. v.|-|Stop doing something.|She gave up.";
+  await card.CoreWebView2.ExecuteScriptAsync(pickTitle);await Task.Delay(350);
+  if(active==null||active.Start!=11||active.Text!=titleScene.Text||history.Count!=1||!answer.Contains("Stopped doing"))Environment.Exit(76);
+  await card.CoreWebView2.ExecuteScriptAsync("document.querySelector('header button').click()");await Task.Delay(180);
+  if(title!="He finally gave up smoking."||history.Count!=0)Environment.Exit(77);
   Hide();Toggle();await Task.Delay(200);if(!full||home.FormBorderStyle!=FormBorderStyle.None)Environment.Exit(6);
   Toggle();home.Close();Home();if(!home.Visible)Environment.Exit(5);
   await main.CoreWebView2.ExecuteScriptAsync("window.voiceTest().then(x=>window.audioOK=x>0).catch(e=>window.audioOK=String(e));true");
@@ -126,6 +139,15 @@ partial class WordLens {
   await web.ExecuteScriptAsync("document.querySelector('.removeEntry').click()");await Task.Delay(200);
   await web.ExecuteScriptAsync("document.querySelector('dialog .erase').click()");await Task.Delay(300);
   Reload();if(entries.Count!=0||db.Run("SELECT id FROM profiles").Count!=0)Environment.Exit(42);
+  const string definition="Something that gives a person or group an advantage.";
+  entries.Add(new Entry{Key="interest",Term="interest",Value="n.|利益|"+definition+"|Protect their interests.",Frozen=true});
+  contextual=true;opt.Immerse=true;opt.TranslateSentences=true;page="library";Sync();await Task.Delay(300);
+  var firstWord=Extract("","Something",definition.Substring(9));
+  cache["en:word:"+Request("Something",firstWord)]="@word\n@context:|-|A thing that benefits someone.\npron.|-|An unnamed thing.|Something changed.";
+  await web.ExecuteScriptAsync("(()=>{let text=[...document.querySelector('li').childNodes].find(n=>n.nodeType===3&&n.data.startsWith('Something'));getSelection().setBaseAndExtent(text,0,text,9);text.parentElement.dispatchEvent(new MouseEvent('mouseup',{bubbles:true}))})()");
+  await Task.Delay(420);
+  if(active==null||active.Start!=0||active.Text!=definition||title!="Something"||history.Count!=0)Environment.Exit(73);
+  if(await card.CoreWebView2.ExecuteScriptAsync("document.querySelector('mark')?.textContent==='Something'&&document.querySelector('.sense')?.textContent.includes('benefits')&&!!document.querySelector('ol li')")!="true")Environment.Exit(74);
   tray.Dispose();Environment.Exit(0);
  }
  bool KindTest(){

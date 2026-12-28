@@ -18,6 +18,16 @@ WordLens is an independent desktop app. It does not use your ChatGPT or Codex su
 - Explore collocations in context, hear British or American pronunciation and translate whole sentences.
 - Save words, phrases and sentences separately. Track repeat lookups, mark mastery and review your learning overview and daily token usage.
 
+## WordLens v1.2.0
+
+Select **switch** in “We decided to switch off the lights.” The popup explains **switch off** first. Select a word in a definition or example to look it up in that sentence, then go back to the previous result.
+
+<img src="docs/popup.png" width="420" alt="Contextual meaning of switch off followed by dictionary definitions" />
+
+![WordLens desktop library with saved words, phrases and sentences](docs/home.png)
+
+[Release notes](CHANGELOG.md)
+
 ## Build and test
 
 Use Windows x64 with PowerShell 7, .NET Framework 4.8, Git and tar.exe. Clone the repository and run from its root in PowerShell 7.
@@ -32,4 +42,3 @@ Run the following to rebuild, run both offline test suites and generate a ZIP an
 First build retrieves pinned dependencies listed in dependencies.json. Later builds can reuse .cache. No API key is needed for builds or tests.
 
 [Contributing](CONTRIBUTING.md) · [Changes](CHANGELOG.md) · [GPL-3.0-only](LICENSE) · [Third-party notices](THIRD_PARTY.md)
-

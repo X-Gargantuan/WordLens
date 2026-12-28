@@ -76,15 +76,25 @@ partial class WordLens {
    Position(new Point(Left+(int)((double)msg["dx"]*dpi),Top+(int)((double)msg["dy"]*dpi)));
    if(opt.Pin){opt.X=Left;opt.Y=Top;Atomic(pref,json.Serialize(opt));}
   }
-  if(action=="back"&&history.Count>0){ticket++;history.Pop()();Render();}
+  if(action=="back"&&history.Count>0){StopFlight();ticket++;history.Pop()();Render();}
   if(action=="lookup"){
    string word=((string)msg["word"]).Trim();
-   if(word.Length==0)return;
+   var data=(IDictionary<string,object>)msg;
+   object selection;
+   if(word.Length==0||(!auto.Checked&&data.TryGetValue("selection",out selection)&&true.Equals(selection)))return;
    if(view==card&&answer.Length>0){
     string t=title,s=original,a=answer;Scene c=active;
     history.Push(delegate{title=t;original=s;answer=a;active=c;status="";});
    }else if(view!=card)history.Clear();
-   Lookup(word,Cursor.Position,null);
+   Scene nested=null;
+    object rawContext,rawStart;
+    if(contextual&&data.TryGetValue("context",out rawContext)&&data.TryGetValue("start",out rawStart)&&rawStart is int){
+     string text=rawContext as string;
+     int offset=(int)rawStart;
+     if(text!=null&&text.Length<=300&&offset>=0&&offset<=text.Length-word.Length&&text.Substring(offset,word.Length)==word)
+      nested=new Scene{Text=text,Start=offset,Word=word};
+    }
+    Lookup(word,Cursor.Position,nested);
   }
   EditAction(action,msg);
   if(action=="sort"){opt.Sort=(string)msg["order"];Store();}

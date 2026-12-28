@@ -22,6 +22,12 @@ using System.Windows.Automation.Text;
 partial class WordLens {
  async void Lookup(string s,Point p,Scene scene,string forced=null){
   s=Clean(s);
+  // Keep offsets aligned when cleaning quotes, punctuation or extra spaces.
+  if(scene!=null&&scene.Word!=s){
+   string text=scene.Text;
+   int start=scene.Start,end=start+scene.Word.Length;
+   scene=new Scene{Word=s,Start=start,Text=text.Substring(0,start)+s+text.Substring(end)};
+  }
   string type=forced??Route(s);
   if(type!="word"&&type!="multi")scene=null;
   string request=Request(s,scene);
@@ -55,7 +61,7 @@ partial class WordLens {
    try{var id=ActiveId();if(Saved(id)){Record(id);Sync();}}catch{tray.ShowBalloonTip(2000,"WordLens","计数保存失败",ToolTipIcon.Warning);}
    Render();
   }catch(Exception e){
-   if(viewer==ticket&&version==generation){status=e is ApplicationException?e.Message:"翻译失败，请检查网络或稍后重试。";Render();}
+   if(viewer==ticket&&version==generation){status=e is ApplicationException?e.Message:e is FormatException||e is ArgumentException?"模型返回的释义格式不完整，请重新划词。":e is OperationCanceledException?"翻译请求超时，请重试。":"翻译失败，请检查网络或稍后重试。";Render();}
   }finally{
    if(flight==token){flight=null;flightKey=null;}
    token.Dispose();
